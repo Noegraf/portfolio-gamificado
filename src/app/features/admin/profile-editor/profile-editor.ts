@@ -1,9 +1,24 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { PortfolioDataService } from '../../../core/services/portfolio-data';
+import { Profile } from '../../../core/models/portfolio.model';
 
 @Component({
-  imports: [],
   selector: 'app-profile-editor',
-  styleUrl: './profile-editor.scss',
+  imports: [FormsModule],
   templateUrl: './profile-editor.html',
+  styleUrl: './profile-editor.scss',
 })
-export class ProfileEditor {}
+export class ProfileEditor {
+  private readonly portfolioService = inject(PortfolioDataService);
+
+  // Creamos una copia editable del perfil actual
+  profile: Profile = structuredClone(this.portfolioService.data().profile);
+  savedMessage = '';
+
+  saveProfile(): void {
+    this.portfolioService.updateProfile(structuredClone(this.profile));
+    this.savedMessage = '¡Perfil actualizado! Vuelve al portfolio público para verlo.';
+    setTimeout(() => (this.savedMessage = ''), 4000);
+  }
+}

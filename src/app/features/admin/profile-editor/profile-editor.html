@@ -1,1 +1,64 @@
-<p>profile-editor works!</p>
+<section class="editor-card">
+  <h1>Editar Perfil</h1>
+  <p class="subtitle">Los cambios se aplicarán al instante en la portada pública.</p>
+
+  <form (ngSubmit)="saveProfile()" class="editor-form">
+    <div class="form-group">
+      <label for="fullName">Nombre completo</label>
+      <input
+        id="fullName"
+        name="fullName"
+        type="text"
+        [(ngModel)]="profile.fullName"
+        required
+      />
+    </div>
+
+    <div class="form-group">
+      <label for="headline">Titular principal</label>
+      <input
+        id="headline"
+        name="headline"
+        type="text"
+        [(ngModel)]="profile.headline"
+        required
+      />
+    </div>
+
+    <div class="form-group">
+      <label for="subheadline">Subtítulo / Frase de impacto</label>
+      <input
+        id="subheadline"
+        name="subheadline"
+        type="text"
+        [(ngModel)]="profile.subheadline"
+      />
+    </div>
+
+    <div class="form-group">
+      <label for="availabilityText">Texto de disponibilidad</label>
+      <input
+        id="availabilityText"
+        name="availabilityText"
+        type="text"
+        [(ngModel)]="profile.availabilityText"
+      />
+    </div>
+
+    <div class="form-group">
+      <label for="bio">Biografía corta</label>
+      <textarea
+        id="bio"
+        name="bio"
+        rows="4"
+        [(ngModel)]="profile.bio"
+      ></textarea>
+    </div>
+
+    <button type="submit" class="btn-save">Guardar Cambios</button>
+
+    @if (savedMessage) {
+      <p class="saved-feedback">{{ savedMessage }}</p>
+    }
+  </form>
+</section>
