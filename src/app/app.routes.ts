@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { authGuard } from './core/guards/auth-guard';
 
 export const routes: Routes = [
   // Public Views
@@ -35,10 +36,18 @@ export const routes: Routes = [
       import('./features/public/contact/contact').then((m) => m.Contact),
   },
 
+  {
+    path: 'login',
+    title: 'Login | Admin',
+    loadComponent: () =>
+      import('./features/public/login/login').then((m) => m.Login),
+  },
+
   // Admin Panel
   {
-    path: 'admin',
+   path: 'admin',
     title: 'Admin Dashboard | Portfolio',
+    canActivate: [authGuard], // <-- ¡Esta línea es la que bloquea el acceso!
     loadComponent: () =>
       import('./features/admin/dashboard/dashboard').then((m) => m.Dashboard),
     children: [
@@ -66,6 +75,7 @@ export const routes: Routes = [
             (m) => m.ThemeEditor
           ),
       },
+      
     ],
   },
 
