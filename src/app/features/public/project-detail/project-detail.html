@@ -1,1 +1,92 @@
-<p>project-detail works!</p>
+<main class="detail-page">
+  <a routerLink="/projects" class="back-link">← Volver a Proyectos</a>
+
+  @if (project(); as item) {
+    <article class="case-study">
+      <header class="case-header">
+        <div class="meta-row">
+          <span class="category-badge">{{ item.category }}</span>
+          <span class="year">{{ item.year }}</span>
+        </div>
+        <h1>{{ item.title }}</h1>
+        <p class="tagline">{{ item.tagline }}</p>
+
+        <div class="project-specs">
+          <div>
+            <strong>Rol</strong>
+            <span>{{ item.role || 'Desarrollador & Diseñador' }}</span>
+          </div>
+          <div>
+            <strong>Cliente / Tipo</strong>
+            <span>{{ item.clientOrCompany || 'Proyecto Personal' }}</span>
+          </div>
+        </div>
+      </header>
+
+      <img
+        [src]="item.coverImageUrl"
+        [alt]="item.title"
+        class="hero-image"
+      />
+
+      <!-- Sección de Desafío y Solución -->
+      <section class="story-grid" aria-label="Historia del proyecto">
+        <div class="story-card">
+          <h2>El Desafío</h2>
+          <p>{{ item.challenge || 'Descripción del desafío pendiente de completar desde el panel /admin.' }}</p>
+        </div>
+
+        <div class="story-card">
+          <h2>La Solución</h2>
+          <p>{{ item.solution || 'Descripción de la solución pendiente de completar desde el panel /admin.' }}</p>
+        </div>
+      </section>
+
+      <!-- Impacto y Métricas -->
+      @if (item.impactMetrics.length > 0) {
+        <section class="impact-section" aria-labelledby="impact-heading">
+          <h2 id="impact-heading">Impacto y Resultados</h2>
+          <ul class="impact-list">
+            @for (metric of item.impactMetrics; track metric) {
+              <li>✓ {{ metric }}</li>
+            }
+          </ul>
+        </section>
+      }
+
+      <!-- Tecnologías -->
+      @if (item.techStack.length > 0) {
+        <section class="tech-section" aria-labelledby="tech-heading">
+          <h2 id="tech-heading">Tecnologías Utilizadas</h2>
+          <ul class="tech-list">
+            @for (tech of item.techStack; track tech) {
+              <li>{{ tech }}</li>
+            }
+          </ul>
+        </section>
+      }
+
+      <!-- Enlaces externos -->
+      @if (item.liveUrl || item.repoUrl) {
+        <footer class="case-footer">
+          @if (item.liveUrl) {
+            <a [href]="item.liveUrl" target="_blank" rel="noopener" class="btn btn-primary">
+              Ver Proyecto en Vivo ↗
+            </a>
+          }
+          @if (item.repoUrl) {
+            <a [href]="item.repoUrl" target="_blank" rel="noopener" class="btn btn-outline">
+              Ver Código en GitHub ↗
+            </a>
+          }
+        </footer>
+      }
+    </article>
+  } @else {
+    <div class="not-found">
+      <h1>Proyecto no encontrado</h1>
+      <p>Es posible que este caso de estudio haya sido eliminado o cambiado de dirección.</p>
+      <a routerLink="/projects" class="btn btn-primary">Explorar otros proyectos</a>
+    </div>
+  }
+</main>
