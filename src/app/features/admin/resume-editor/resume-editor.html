@@ -1,0 +1,164 @@
+<section class="editor-container">
+  @if (feedback()) {
+    <div class="feedback-banner">{{ feedback() }}</div>
+  }
+
+  <!-- Bloque 1: Experiencia y Educación -->
+  <div class="editor-card">
+    <h1>Trayectoria (Experiencia y Educación)</h1>
+
+    <form (ngSubmit)="saveTimelineItem()" class="form-stack">
+      <div class="segmented-control">
+        <button
+          type="button"
+          [class.active]="itemForm.type === 'experience'"
+          (click)="itemForm.type = 'experience'"
+        >
+          Experiencia Laboral
+        </button>
+        <button
+          type="button"
+          [class.active]="itemForm.type === 'education'"
+          (click)="itemForm.type = 'education'"
+        >
+          Educación / Formación
+        </button>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="title">Cargo o título *</label>
+          <input id="title" name="title" type="text" [(ngModel)]="itemForm.title" required />
+        </div>
+        <div class="form-group">
+          <label for="org">Empresa o institución *</label>
+          <input id="org" name="org" type="text" [(ngModel)]="itemForm.organization" required />
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="startDate">Inicio (ej: 2026-01)</label>
+          <input id="startDate" name="startDate" type="text" [(ngModel)]="itemForm.startDate" />
+        </div>
+        <div class="form-group">
+          <label for="endDate">Fin (si no es actual)</label>
+          <input
+            id="endDate"
+            name="endDate"
+            type="text"
+            [(ngModel)]="itemForm.endDate"
+            [disabled]="itemForm.isCurrent"
+          />
+        </div>
+      </div>
+
+      <label class="checkbox-row">
+        <input type="checkbox" name="isCurrent" [(ngModel)]="itemForm.isCurrent" />
+        Actualmente en curso
+      </label>
+
+      <div class="form-group">
+        <label for="desc">Descripción breve</label>
+        <textarea id="desc" name="desc" rows="2" [(ngModel)]="itemForm.description"></textarea>
+      </div>
+
+      <div class="form-group">
+        <label>Logros / puntos clave</label>
+        <div class="inline-add">
+          <input
+            type="text"
+            name="newHighlightText"
+            placeholder="Ej: Lideré el rediseño UX del flujo de compra..."
+            [(ngModel)]="newHighlightText"
+            (keyup.enter)="addHighlight(); $event.preventDefault()"
+          />
+          <button type="button" class="btn-sm" (click)="addHighlight()">+ Añadir</button>
+        </div>
+        <ul class="highlight-tags">
+          @for (h of itemForm.highlights; track $index) {
+            <li>
+              {{ h }}
+              <button type="button" (click)="removeHighlight($index)">×</button>
+            </li>
+          }
+        </ul>
+      </div>
+
+      <button type="submit" class="btn-primary">Guardar en Trayectoria</button>
+    </form>
+
+    <div class="items-list">
+      @for (item of timeline(); track item.id) {
+        <article class="list-row">
+          <div>
+            <small class="type-badge">{{ item.type === 'experience' ? 'Experiencia' : 'Educación' }}</small>
+            <h3>{{ item.title }}</h3>
+            <p>{{ item.organization }} · {{ item.startDate }} — {{ item.isCurrent ? 'Actualidad' : item.endDate }}</p>
+          </div>
+          <div class="row-actions">
+            <button type="button" class="btn-sm" (click)="editTimelineItem(item)">Editar</button>
+            <button type="button" class="btn-sm danger" (click)="deleteTimelineItem(item.id)">Eliminar</button>
+          </div>
+        </article>
+      }
+    </div>
+  </div>
+
+  <!-- Bloque 2: Habilidades (Skills) -->
+  <div class="editor-card">
+    <h2>Habilidades (Skills)</h2>
+
+    <div class="form-group">
+      <label>Categoría</label>
+      <div class="chips-group">
+        @for (cat of skillCategories; track cat.value) {
+          <button
+            type="button"
+            class="chip"
+            [class.selected]="newSkillCategory === cat.value"
+            (click)="newSkillCategory = cat.value"
+          >
+            {{ cat.label }}
+          </button>
+        }
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Nivel</label>
+      <div class="chips-group">
+        @for (lvl of proficiencyLevels; track lvl.value) {
+          <button
+            type="button"
+            class="chip"
+            [class.selected]="newSkillLevel === lvl.value"
+            (click)="newSkillLevel = lvl.value"
+          >
+            {{ lvl.label }}
+          </button>
+        }
+      </div>
+    </div>
+
+    <div class="inline-add">
+      <input
+        type="text"
+        name="newSkillName"
+        placeholder="Ej: Figma, Angular, TypeScript..."
+        [(ngModel)]="newSkillName"
+        (keyup.enter)="addSkill()"
+      />
+      <button type="button" class="btn-primary" (click)="addSkill()">+ Agregar Habilidad</button>
+    </div>
+
+    <div class="chips-group skills-preview">
+      @for (skill of skills(); track skill.id) {
+        <span class="skill-pill">
+          <strong>{{ skill.name }}</strong> · {{ skill.category }}
+          <button type="button" (click)="deleteSkill(skill.id)">×</button>
+        </span>
+      }
+    </div>
+  </div>
+</section>

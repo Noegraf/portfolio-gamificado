@@ -82,6 +82,13 @@ export const routes: Routes = [
             (m) => m.ThemeEditor
           ),
       },
+
+      {
+        path: 'resume',
+        title: 'Editar CV | Admin',
+        loadComponent: () =>
+          import('./features/admin/resume-editor/resume-editor').then((m) => m.ResumeEditor),
+      },
       
     ],
   },

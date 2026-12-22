@@ -47,7 +47,7 @@ export class Resume {
       backend: 'Backend & Base de datos',
       design: 'Diseño UX/UI',
       tools: 'Herramientas & Workflow',
-      soft: 'Habilidades Blandas',
+      soft_skills: 'Habilidades Blandas',
     };
     return labels[cat] ?? cat;
   }

@@ -1,7 +1,6 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
-import { PortfolioData, Project, Profile, ThemeConfig } from '../models/portfolio.model';
-import { FirebaseService } from './firebase';
+import { PortfolioData, Project, Profile, ThemeConfig, TimelineItem, Skill } from '../models/portfolio.model';import { FirebaseService } from './firebase';
 import { ThemeService } from './theme';
 
 
@@ -202,6 +201,26 @@ export class PortfolioDataService {
     const updated: PortfolioData = {
       ...this._data(),
       projects: this._data().projects.filter((p) => p.id !== id),
+      updatedAt: new Date().toISOString(),
+    };
+    this._data.set(updated);
+    void this.persistToFirestore(updated);
+  }
+
+  updateTimeline(timeline: TimelineItem[]): void {
+    const updated: PortfolioData = {
+      ...this._data(),
+      timeline,
+      updatedAt: new Date().toISOString(),
+    };
+    this._data.set(updated);
+    void this.persistToFirestore(updated);
+  }
+
+  updateSkills(skills: Skill[]): void {
+    const updated: PortfolioData = {
+      ...this._data(),
+      skills,
       updatedAt: new Date().toISOString(),
     };
     this._data.set(updated);
