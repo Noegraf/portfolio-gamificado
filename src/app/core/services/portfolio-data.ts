@@ -1,5 +1,9 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable, inject, signal } from '@angular/core';
+import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { PortfolioData, Project, Profile, ThemeConfig } from '../models/portfolio.model';
+import { FirebaseService } from './firebase';
+import { ThemeService } from './theme';
+
 
 const INITIAL_PORTFOLIO_DATA: PortfolioData = {
   profile: {
@@ -88,31 +92,84 @@ const INITIAL_PORTFOLIO_DATA: PortfolioData = {
   updatedAt: new Date().toISOString(),
 };
 
+
+
 @Injectable({
   providedIn: 'root',
 })
 export class PortfolioDataService {
-  // Estado reactivo con Signals
+  private readonly firebaseService = inject(FirebaseService);
+  private readonly themeService = inject(ThemeService);
+
+  private readonly docRef = doc(this.firebaseService.db, 'portfolio', 'main');
+  private readonly CACHE_KEY = 'portfolio_cache_v1'; // <-- Nombre del caché local
+
   private readonly _data = signal<PortfolioData>(INITIAL_PORTFOLIO_DATA);
-
-  // Lectura pública (solo lectura para proteger el estado)
   readonly data = this._data.asReadonly();
+  readonly isLoading = signal<boolean>(true);
 
-  // Métodos para actualizar desde el panel /admin
+  constructor() {
+    // 1. Carga instantánea desde caché local (0 segundos de espera al recargar)
+    const cached = localStorage.getItem(this.CACHE_KEY);
+    if (cached) {
+      const parsed = JSON.parse(cached) as PortfolioData;
+      this._data.set(parsed);
+      this.themeService.applyTheme(parsed.themeConfig);
+    }
+
+    // 2. Sincroniza en segundo plano con Firestore
+    this.loadFromFirestore();
+  }
+
+  private async loadFromFirestore(): Promise<void> {
+    try {
+      const snapshot = await getDoc(this.docRef);
+
+      if (snapshot.exists()) {
+        const remoteData = snapshot.data() as PortfolioData;
+        this._data.set(remoteData);
+        this.themeService.applyTheme(remoteData.themeConfig);
+        localStorage.setItem(this.CACHE_KEY, JSON.stringify(remoteData)); // <-- AQUÍ #1: guarda lo que bajó de Firestore
+      } else {
+        await setDoc(this.docRef, INITIAL_PORTFOLIO_DATA);
+        this.themeService.applyTheme(INITIAL_PORTFOLIO_DATA.themeConfig);
+        localStorage.setItem(this.CACHE_KEY, JSON.stringify(INITIAL_PORTFOLIO_DATA)); // <-- AQUÍ #2: guarda los datos iniciales
+      }
+    } catch (error) {
+      console.error('Error al cargar datos desde Firestore:', error);
+    } finally {
+      this.isLoading.set(false);
+    }
+  }
+
+  private async persistToFirestore(updatedData: PortfolioData): Promise<void> {
+    try {
+      localStorage.setItem(this.CACHE_KEY, JSON.stringify(updatedData)); // <-- AQUÍ #3: actualiza el caché al guardar desde /admin
+      await setDoc(this.docRef, updatedData);
+    } catch (error) {
+      console.error('Error al guardar datos en Firestore:', error);
+    }
+  }
+
   updateProfile(profile: Profile): void {
-    this._data.update((current) => ({
-      ...current,
+    const updated: PortfolioData = {
+      ...this._data(),
       profile,
       updatedAt: new Date().toISOString(),
-    }));
+    };
+    this._data.set(updated);
+    void this.persistToFirestore(updated);
   }
 
   updateTheme(themeConfig: ThemeConfig): void {
-    this._data.update((current) => ({
-      ...current,
+    const updated: PortfolioData = {
+      ...this._data(),
       themeConfig,
       updatedAt: new Date().toISOString(),
-    }));
+    };
+    this._data.set(updated);
+    this.themeService.applyTheme(themeConfig);
+    void this.persistToFirestore(updated);
   }
 
   getProjectBySlug(slug: string): Project | undefined {
@@ -120,26 +177,34 @@ export class PortfolioDataService {
   }
 
   addProject(project: Project): void {
-    this._data.update((current) => ({
-      ...current,
-      projects: [...current.projects, project],
+    const updated: PortfolioData = {
+      ...this._data(),
+      projects: [...this._data().projects, project],
       updatedAt: new Date().toISOString(),
-    }));
+    };
+    this._data.set(updated);
+    void this.persistToFirestore(updated);
   }
 
-  updateProject(updated: Project): void {
-    this._data.update((current) => ({
-      ...current,
-      projects: current.projects.map((p) => (p.id === updated.id ? updated : p)),
+  updateProject(updatedProject: Project): void {
+    const updated: PortfolioData = {
+      ...this._data(),
+      projects: this._data().projects.map((p) =>
+        p.id === updatedProject.id ? updatedProject : p
+      ),
       updatedAt: new Date().toISOString(),
-    }));
+    };
+    this._data.set(updated);
+    void this.persistToFirestore(updated);
   }
 
   deleteProject(id: string): void {
-    this._data.update((current) => ({
-      ...current,
-      projects: current.projects.filter((p) => p.id !== id),
+    const updated: PortfolioData = {
+      ...this._data(),
+      projects: this._data().projects.filter((p) => p.id !== id),
       updatedAt: new Date().toISOString(),
-    }));
+    };
+    this._data.set(updated);
+    void this.persistToFirestore(updated);
   }
 }
