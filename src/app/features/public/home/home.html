@@ -1,1 +1,51 @@
-<p>home works!</p>
+<main class="home-container">
+  <!-- Hero Section -->
+  <header class="hero">
+    <span class="availability-badge">
+      {{ data().profile.availabilityText }}
+    </span>
+    <h1>{{ data().profile.fullName }}</h1>
+    <p class="headline">{{ data().profile.headline }}</p>
+    <p class="subheadline">{{ data().profile.subheadline }}</p>
+
+    <nav class="hero-actions" aria-label="Primary actions">
+      <a routerLink="/projects" class="btn btn-primary">View Projects</a>
+      <a routerLink="/resume" class="btn btn-secondary">View Resume</a>
+      <a routerLink="/admin" class="btn btn-outline">Admin Panel</a>
+    </nav>
+  </header>
+
+  <!-- Featured Projects Section -->
+  <section class="featured-projects" aria-labelledby="featured-heading">
+    <h2 id="featured-heading">Featured Work</h2>
+
+    <div class="projects-grid">
+      @for (project of featuredProjects(); track project.id) {
+        <article class="project-card">
+          <img
+            [src]="project.coverImageUrl"
+            [alt]="project.title"
+            class="project-cover"
+          />
+          <div class="project-content">
+            <span class="project-category">{{ project.category }} · {{ project.year }}</span>
+            <h3>{{ project.title }}</h3>
+            <p>{{ project.tagline }}</p>
+
+            <ul class="tech-list" aria-label="Technologies used">
+              @for (tech of project.techStack; track tech) {
+                <li>{{ tech }}</li>
+              }
+            </ul>
+
+            <a [routerLink]="['/projects', project.slug]" class="project-link">
+              Read Case Study →
+            </a>
+          </div>
+        </article>
+      } @empty {
+        <p>No featured projects published yet.</p>
+      }
+    </div>
+  </section>
+</main>
