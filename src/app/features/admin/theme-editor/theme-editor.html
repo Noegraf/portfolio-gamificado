@@ -1,1 +1,181 @@
-<p>theme-editor works!</p>
+<section class="theme-studio">
+  <!-- Columna Izquierda: Controles y Recomendaciones -->
+  <div class="editor-panel">
+    <h1>Editor de Design System</h1>
+    <p class="subtitle">
+      Ajusta los colores y observa cómo cambia tu portfolio en el visor antes de guardar.
+    </p>
+
+    <!-- Alerta inteligente de accesibilidad / contraste -->
+    <div
+      class="contrast-banner"
+      [class.warn]="contrastStatus().level === 'warn'"
+      role="status"
+    >
+      <strong>Legibilidad: {{ contrastStatus().label }}</strong>
+      <span>
+        Fondo: {{ textContrastRatio() }}:1 · Tarjetas: {{ surfaceContrastRatio() }}:1
+        (mínimo recomendado: 4.5:1)
+      </span>
+    </div>
+
+    <!-- Selectores individuales -->
+    <div class="controls-grid">
+      <div class="form-group">
+        <label for="primaryColor">
+          Color de acento (primario)
+          <small>Botones, enlaces, insignias</small>
+        </label>
+        <input
+          id="primaryColor"
+          type="color"
+          [ngModel]="theme().primaryColor"
+          (ngModelChange)="updateField('primaryColor', $event)"
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="backgroundColor">
+          Fondo de página
+          <small>Área general de la web</small>
+        </label>
+        <input
+          id="backgroundColor"
+          type="color"
+          [ngModel]="theme().backgroundColor"
+          (ngModelChange)="updateField('backgroundColor', $event)"
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="surfaceColor">
+          Fondo de tarjetas
+          <small>Bloques de proyectos y formularios</small>
+        </label>
+        <input
+          id="surfaceColor"
+          type="color"
+          [ngModel]="theme().surfaceColor"
+          (ngModelChange)="updateField('surfaceColor', $event)"
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="textColor">
+          Color de texto principal
+          <small>Títulos y párrafos</small>
+        </label>
+        <input
+          id="textColor"
+          type="color"
+          [ngModel]="theme().textColor"
+          (ngModelChange)="updateField('textColor', $event)"
+        />
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="borderRadius">
+        Redondeo de bordes
+        <small>Ej: 0px (recto), 8px (suave), 16px (redondeado)</small>
+      </label>
+      <input
+        id="borderRadius"
+        type="text"
+        [ngModel]="theme().borderRadius"
+        (ngModelChange)="updateField('borderRadius', $event)"
+      />
+    </div>
+
+    <!-- Paletas recomendadas basadas en el acento -->
+    <div class="presets-section">
+      <h2>Paletas recomendadas con tu acento</h2>
+      <div class="presets-list">
+        @for (preset of recommendedPalettes(); track preset.name) {
+          <button
+            type="button"
+            class="preset-btn"
+            (click)="applyPreset(preset)"
+          >
+            <div class="preset-swatches">
+              <span [style.background]="preset.theme.backgroundColor"></span>
+              <span [style.background]="preset.theme.surfaceColor"></span>
+              <span [style.background]="preset.theme.textColor"></span>
+              <span [style.background]="preset.theme.primaryColor"></span>
+            </div>
+            <div class="preset-info">
+              <strong>{{ preset.name }}</strong>
+              <small>{{ preset.description }}</small>
+            </div>
+          </button>
+        }
+      </div>
+    </div>
+
+    <!-- Botones de acción -->
+    <div class="actions">
+      <button type="button" class="btn-save" (click)="applyAndSave()">
+        Aplicar y Guardar Tema
+      </button>
+      <button type="button" class="btn-reset" (click)="resetDefaults()">
+        Descartar cambios
+      </button>
+    </div>
+
+    @if (savedMessage()) {
+      <p class="saved-feedback">{{ savedMessage() }}</p>
+    }
+  </div>
+
+  <!-- Columna Derecha: Visor en Vivo (Live Preview) -->
+  <aside class="preview-wrapper" aria-label="Vista previa en vivo del tema">
+    <p class="preview-label">VISTA PREVIA EN VIVO</p>
+
+    <div
+      class="preview-canvas"
+      [style.background-color]="theme().backgroundColor"
+      [style.color]="theme().textColor"
+      [style.border-radius]="theme().borderRadius"
+    >
+      <span
+        class="preview-badge"
+        [style.color]="theme().primaryColor"
+        [style.border-color]="theme().primaryColor"
+      >
+        Disponible para proyectos
+      </span>
+
+      <h3 class="preview-title">Tu Nombre</h3>
+      <p class="preview-headline" [style.color]="theme().primaryColor">
+        Desarrollador Frontend Creativo & Diseñador UI
+      </p>
+      <p class="preview-body">
+        Así se leerá un párrafo normal sobre el fondo de tu portfolio. Verifica que el texto se lea con comodidad.
+      </p>
+
+      <button
+        type="button"
+        class="preview-btn"
+        [style.background-color]="theme().primaryColor"
+        [style.color]="theme().isDarkMode ? '#0f172a' : '#ffffff'"
+        [style.border-radius]="theme().borderRadius"
+      >
+        Ver Proyectos
+      </button>
+
+      <!-- Tarjeta de ejemplo -->
+      <article
+        class="preview-card"
+        [style.background-color]="theme().surfaceColor"
+        [style.border-radius]="theme().borderRadius"
+      >
+        <small class="preview-card-meta">APLICACIÓN WEB · 2026</small>
+        <h4 [style.color]="theme().primaryColor">Proyecto Destacado</h4>
+        <p>Ejemplo de tarjeta de caso de estudio para comprobar el contraste con el fondo de tarjeta.</p>
+        <span class="preview-link" [style.color]="theme().primaryColor">
+          Ver caso de estudio →
+        </span>
+      </article>
+    </div>
+  </aside>
+</section>

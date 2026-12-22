@@ -1,6 +1,16 @@
-/* You can add global styles to this file, and also import other style files */
+:root {
+  --color-primary: #38bdf8;
+  --color-secondary: #818cf8;
+  --color-bg: #0f172a;
+  --color-surface: #1e293b;
+  --color-text: #f8fafc;
+  --color-accent: #22d3ee;
+  --radius: 12px;
+}
+
 body {
   margin: 0;
-  background-color: #0f172a;
-  color: #f8fafc;
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  font-family: sans-serif;
 }
