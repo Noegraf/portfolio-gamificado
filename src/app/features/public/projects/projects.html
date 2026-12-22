@@ -1,1 +1,116 @@
-<p>projects works!</p>
+<main class="projects-page">
+  <header class="page-header">
+    <a routerLink="/" class="back-link">← Volver al Inicio</a>
+    <h1>Proyectos y Casos de Estudio</h1>
+    <p class="subtitle">
+      Explora mis trabajos filtrando por categoría o tecnología utilizada.
+    </p>
+  </header>
+
+  <!-- Barra de Filtros -->
+  <section class="filters-bar" aria-label="Filtros de proyectos">
+    <!-- Filtro por Categoría -->
+    <div class="filter-group">
+      <span class="filter-label">Categoría</span>
+      <div class="chips-row">
+        <button
+          type="button"
+          class="filter-chip"
+          [class.active]="selectedCategory() === 'all'"
+          (click)="selectCategory('all')"
+        >
+          Todas
+        </button>
+        @for (cat of availableCategories(); track cat) {
+          <button
+            type="button"
+            class="filter-chip"
+            [class.active]="selectedCategory() === cat"
+            (click)="selectCategory(cat)"
+          >
+            {{ cat }}
+          </button>
+        }
+      </div>
+    </div>
+
+    <!-- Filtro por Tecnología -->
+    @if (availableTechs().length > 0) {
+      <div class="filter-group">
+        <span class="filter-label">Tecnología</span>
+        <div class="chips-row">
+          <button
+            type="button"
+            class="filter-chip"
+            [class.active]="selectedTech() === 'all'"
+            (click)="selectTech('all')"
+          >
+            Todas
+          </button>
+          @for (tech of availableTechs(); track tech) {
+            <button
+              type="button"
+              class="filter-chip"
+              [class.active]="selectedTech() === tech"
+              (click)="selectTech(tech)"
+            >
+              {{ tech }}
+            </button>
+          }
+        </div>
+      </div>
+    }
+
+    <!-- Contador y botón para limpiar filtros -->
+    <div class="filters-footer">
+      <small>
+        Mostrando <strong>{{ filteredProjects().length }}</strong> de
+        {{ publishedProjects().length }} proyectos
+      </small>
+      @if (selectedCategory() !== 'all' || selectedTech() !== 'all') {
+        <button type="button" class="btn-clear" (click)="resetFilters()">
+          Limpiar filtros
+        </button>
+      }
+    </div>
+  </section>
+
+  <!-- Grilla de Proyectos Filtrados -->
+  <section class="projects-grid" aria-label="Listado de proyectos">
+    @for (project of filteredProjects(); track project.id) {
+      <article class="project-card">
+        <img
+          [src]="project.coverImageUrl"
+          [alt]="project.title"
+          class="project-cover"
+        />
+        <div class="project-content">
+          <div class="card-meta">
+            <span class="category-badge">{{ project.category }}</span>
+            <span class="year">{{ project.year }}</span>
+          </div>
+
+          <h2>{{ project.title }}</h2>
+          <p class="tagline">{{ project.tagline }}</p>
+
+          <ul class="tech-list" aria-label="Tecnologías utilizadas">
+            @for (tech of project.techStack; track tech) {
+              <li>{{ tech }}</li>
+            }
+          </ul>
+
+          <a [routerLink]="['/projects', project.slug]" class="project-link">
+            Ver caso de estudio →
+          </a>
+        </div>
+      </article>
+    } @empty {
+      <div class="empty-state">
+        <p>No hay proyectos que coincidan con esa combinación de filtros.</p>
+        <button type="button" class="filter-chip active" (click)="resetFilters()">
+          Ver todos los proyectos
+        </button>
+      </div>
+    }
+  </section>
+</main>

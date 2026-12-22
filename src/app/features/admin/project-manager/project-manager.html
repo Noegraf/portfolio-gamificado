@@ -1,1 +1,216 @@
-<p>project-manager works!</p>
+<section class="manager-container">
+  <div class="editor-card">
+    <div class="card-header">
+      <h1>{{ isEditing() ? 'Editar Proyecto' : 'Nuevo Proyecto' }}</h1>
+      @if (isEditing()) {
+        <button type="button" class="btn-secondary" (click)="startNew()">
+          + Crear nuevo en su lugar
+        </button>
+      }
+    </div>
+
+    <form (ngSubmit)="saveProject()" class="project-form">
+      <!-- Datos principales -->
+      <div class="form-row">
+        <div class="form-group">
+          <label for="title">Título del proyecto *</label>
+          <input id="title" name="title" type="text" [(ngModel)]="form.title" required />
+        </div>
+
+        <div class="form-group">
+          <label for="slug">Slug URL (se genera automático si lo dejas vacío)</label>
+          <input id="slug" name="slug" type="text" placeholder="ej: rediseño-app" [(ngModel)]="form.slug" />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="tagline">Resumen en una línea *</label>
+        <input id="tagline" name="tagline" type="text" [(ngModel)]="form.tagline" required />
+      </div>
+
+      <!-- Categoría seleccionable + editable -->
+      <div class="form-group">
+        <label>Categoría (ideal para filtrar en el portfolio público)</label>
+        <div class="chips-group">
+          @for (cat of categories(); track cat) {
+            <button
+              type="button"
+              class="chip"
+              [class.selected]="form.category === cat"
+              (click)="selectCategory(cat)"
+            >
+              {{ cat }}
+            </button>
+          }
+        </div>
+        <div class="inline-add">
+          <input
+            type="text"
+            name="newCategoryInput"
+            placeholder="Agregar nueva categoría..."
+            [(ngModel)]="newCategoryInput"
+            (keyup.enter)="addCustomCategory(); $event.preventDefault()"
+          />
+          <button type="button" class="btn-sm" (click)="addCustomCategory()">+ Añadir</button>
+        </div>
+      </div>
+
+      <!-- Estado (Botones segmentados claros) y Año -->
+      <div class="form-row">
+        <div class="form-group">
+          <label>Estado de publicación</label>
+          <div class="segmented-control">
+            <button
+              type="button"
+              [class.active]="form.status === 'published'"
+              (click)="form.status = 'published'"
+            >
+              Publicado
+            </button>
+            <button
+              type="button"
+              [class.active]="form.status === 'draft'"
+              (click)="form.status = 'draft'"
+            >
+              Borrador
+            </button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="year">Año</label>
+          <input id="year" name="year" type="number" [(ngModel)]="form.year" />
+        </div>
+      </div>
+
+      <!-- Tecnologías seleccionables (Multi-selección) -->
+      <div class="form-group">
+        <label>Tecnologías y herramientas</label>
+        <div class="chips-group">
+          @for (tech of availableTechs(); track tech) {
+            <button
+              type="button"
+              class="chip"
+              [class.selected]="isTechSelected(tech)"
+              (click)="toggleTech(tech)"
+            >
+              {{ isTechSelected(tech) ? '✓ ' : '+ ' }}{{ tech }}
+            </button>
+          }
+        </div>
+        <div class="inline-add">
+          <input
+            type="text"
+            name="newTechInput"
+            placeholder="Agregar otra tecnología (ej: Blender)..."
+            [(ngModel)]="newTechInput"
+            (keyup.enter)="addCustomTech(); $event.preventDefault()"
+          />
+          <button type="button" class="btn-sm" (click)="addCustomTech()">+ Añadir</button>
+        </div>
+      </div>
+
+      <!-- Desafío / Problema -->
+      <div class="form-group">
+        <label for="challenge">El desafío / problema (selecciona una base o edítala)</label>
+        <div class="chips-group preset-chips">
+          @for (preset of challengePresets; track preset) {
+            <button type="button" class="chip subtle" (click)="applyChallengePreset(preset)">
+              {{ preset }}
+            </button>
+          }
+        </div>
+        <textarea id="challenge" name="challenge" rows="2" [(ngModel)]="form.challenge"></textarea>
+      </div>
+
+      <!-- Solución -->
+      <div class="form-group">
+        <label for="solution">La solución que construiste (selecciona una base o edítala)</label>
+        <div class="chips-group preset-chips">
+          @for (preset of solutionPresets; track preset) {
+            <button type="button" class="chip subtle" (click)="applySolutionPreset(preset)">
+              {{ preset }}
+            </button>
+          }
+        </div>
+        <textarea id="solution" name="solution" rows="2" [(ngModel)]="form.solution"></textarea>
+      </div>
+
+      <!-- Impacto / Métricas -->
+      <div class="form-group">
+        <label>Impacto / métricas (elige las que apliquen o crea las tuyas)</label>
+        <div class="chips-group">
+          @for (metric of metricPresets; track metric) {
+            <button
+              type="button"
+              class="chip"
+              [class.selected]="isMetricSelected(metric)"
+              (click)="toggleMetric(metric)"
+            >
+              {{ isMetricSelected(metric) ? '✓ ' : '+ ' }}{{ metric }}
+            </button>
+          }
+        </div>
+        <div class="inline-add">
+          <input
+            type="text"
+            name="customMetricInput"
+            placeholder="Ej: +40% conversión o 99 en Lighthouse..."
+            [(ngModel)]="customMetricInput"
+            (keyup.enter)="addCustomMetric(); $event.preventDefault()"
+          />
+          <button type="button" class="btn-sm" (click)="addCustomMetric()">+ Añadir métrica</button>
+        </div>
+      </div>
+
+      <!-- Opciones finales -->
+      <div class="checkbox-group">
+        <input id="isFeatured" name="isFeatured" type="checkbox" [(ngModel)]="form.isFeatured" />
+        <label for="isFeatured">Destacar en la portada pública (Home)</label>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn-primary">
+          {{ isEditing() ? 'Guardar Cambios' : 'Agregar Proyecto' }}
+        </button>
+      </div>
+
+      @if (feedback()) {
+        <p class="feedback">{{ feedback() }}</p>
+      }
+    </form>
+  </div>
+
+  <!-- Lista de proyectos existentes -->
+  <div class="list-section">
+    <h2>Proyectos cargados ({{ projects().length }})</h2>
+    <div class="projects-list">
+      @for (project of projects(); track project.id) {
+        <article class="list-item">
+          <div class="item-info">
+            <div class="item-meta">
+              <span class="badge" [class.draft]="project.status === 'draft'">
+                {{ project.status === 'published' ? 'Publicado' : 'Borrador' }}
+              </span>
+              @if (project.isFeatured) {
+                <span class="badge featured">★ Destacado</span>
+              }
+              <small>{{ project.category }} · {{ project.year }}</small>
+            </div>
+            <h3>{{ project.title }}</h3>
+            <p>{{ project.tagline }}</p>
+          </div>
+          <div class="item-actions">
+            <button type="button" class="btn-sm" (click)="toggleFeatured(project)">
+              {{ project.isFeatured ? 'Quitar destaque' : 'Destacar' }}
+            </button>
+            <button type="button" class="btn-sm" (click)="editProject(project)">Editar</button>
+            <button type="button" class="btn-sm danger" (click)="deleteProject(project.id)">Eliminar</button>
+          </div>
+        </article>
+      } @empty {
+        <p class="empty-state">No hay proyectos aún. ¡Crea el primero arriba!</p>
+      }
+    </div>
+  </div>
+</section>

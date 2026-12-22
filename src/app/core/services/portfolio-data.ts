@@ -118,4 +118,28 @@ export class PortfolioDataService {
   getProjectBySlug(slug: string): Project | undefined {
     return this._data().projects.find((p) => p.slug === slug);
   }
+
+  addProject(project: Project): void {
+    this._data.update((current) => ({
+      ...current,
+      projects: [...current.projects, project],
+      updatedAt: new Date().toISOString(),
+    }));
+  }
+
+  updateProject(updated: Project): void {
+    this._data.update((current) => ({
+      ...current,
+      projects: current.projects.map((p) => (p.id === updated.id ? updated : p)),
+      updatedAt: new Date().toISOString(),
+    }));
+  }
+
+  deleteProject(id: string): void {
+    this._data.update((current) => ({
+      ...current,
+      projects: current.projects.filter((p) => p.id !== id),
+      updatedAt: new Date().toISOString(),
+    }));
+  }
 }
