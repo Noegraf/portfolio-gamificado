@@ -1,1 +1,40 @@
-<p>contact works!</p>
+<main class="contact-page">
+  <a routerLink="/" class="back-link">← Volver al Inicio</a>
+
+  <section class="contact-card">
+    <h1>Contacto</h1>
+    <p class="subtitle">
+      ¿Tienes un proyecto, propuesta laboral o colaboración en mente? Hablemos.
+    </p>
+
+    <div class="contact-details">
+      @if (profile().email) {
+        <a [href]="'mailto:' + profile().email" class="contact-item">
+          <span class="label">Correo electrónico</span>
+          <strong>{{ profile().email }}</strong>
+        </a>
+      }
+
+      @if (profile().location) {
+        <div class="contact-item">
+          <span class="label">Ubicación</span>
+          <strong>{{ profile().location }}</strong>
+        </div>
+      }
+
+      @if (profile().linkedinUrl) {
+        <a [href]="profile().linkedinUrl" target="_blank" rel="noopener" class="contact-item">
+          <span class="label">LinkedIn</span>
+          <strong>Ver perfil ↗</strong>
+        </a>
+      }
+
+      @if (profile().githubUrl) {
+        <a [href]="profile().githubUrl" target="_blank" rel="noopener" class="contact-item">
+          <span class="label">GitHub</span>
+          <strong>Ver repositorios ↗</strong>
+        </a>
+      }
+    </div>
+  </section>
+</main>

@@ -1,1 +1,99 @@
-<p>resume works!</p>
+<main class="resume-page">
+<header class="resume-header">
+    <div class="header-actions no-print">
+      <a routerLink="/" class="back-link">← Volver al Inicio</a>
+      <button type="button" class="btn-download" (click)="downloadAtsPdf()">
+        Descargar CV (PDF ATS)
+      </button>
+    </div>
+
+    <h1>{{ profile().fullName }}</h1>
+    <p class="headline">{{ profile().headline }}</p>
+
+    <p class="contact-line">
+      @if (profile().location) { <span>{{ profile().location }}</span> }
+      @if (profile().email) { <span> · {{ profile().email }}</span> }
+      @if (profile().linkedinUrl) { <span> · {{ profile().linkedinUrl }}</span> }
+      @if (profile().githubUrl) { <span> · {{ profile().githubUrl }}</span> }
+    </p>
+
+    <p class="bio">{{ profile().bio }}</p>
+  </header>
+
+  <!-- Trayectoria: Experiencia y Educación -->
+  <section class="resume-section" aria-labelledby="timeline-heading">
+    <h2 id="timeline-heading">Trayectoria</h2>
+
+    @if (experienceItems().length > 0) {
+      <h3 class="sub-heading">Experiencia</h3>
+      <div class="timeline-list">
+        @for (item of experienceItems(); track item.id) {
+          <article class="timeline-card">
+            <div class="card-top">
+              <h4>{{ item.title }}</h4>
+              <span class="date-badge">
+                {{ item.startDate }} — {{ item.isCurrent ? 'Actualidad' : item.endDate }}
+              </span>
+            </div>
+            <p class="org">{{ item.organization }}</p>
+            <p class="desc">{{ item.description }}</p>
+            @if (item.highlights.length > 0) {
+              <ul class="highlights">
+                @for (point of item.highlights; track point) {
+                  <li>{{ point }}</li>
+                }
+              </ul>
+            }
+          </article>
+        }
+      </div>
+    }
+
+    @if (educationItems().length > 0) {
+      <h3 class="sub-heading">Educación y Formación</h3>
+      <div class="timeline-list">
+        @for (item of educationItems(); track item.id) {
+          <article class="timeline-card">
+            <div class="card-top">
+              <h4>{{ item.title }}</h4>
+              <span class="date-badge">
+                {{ item.startDate }} — {{ item.isCurrent ? 'Actualidad' : item.endDate }}
+              </span>
+            </div>
+            <p class="org">{{ item.organization }}</p>
+            <p class="desc">{{ item.description }}</p>
+            @if (item.highlights.length > 0) {
+              <ul class="highlights">
+                @for (point of item.highlights; track point) {
+                  <li>{{ point }}</li>
+                }
+              </ul>
+            }
+          </article>
+        }
+      </div>
+    }
+  </section>
+
+  <!-- Habilidades (Skills) -->
+  @if (skillCategories().length > 0) {
+    <section class="resume-section" aria-labelledby="skills-heading">
+      <h2 id="skills-heading">Habilidades</h2>
+      <div class="skills-grid">
+        @for (group of skillCategories(); track group.category) {
+          <article class="skill-group-card">
+            <h3>{{ formatCategory(group.category) }}</h3>
+            <ul class="skill-chips">
+              @for (skill of group.items; track skill.id) {
+                <li>
+                  <span class="skill-name">{{ skill.name }}</span>
+                  <span class="skill-level">{{ formatProficiency(skill.proficiency) }}</span>
+                </li>
+              }
+            </ul>
+          </article>
+        }
+      </div>
+    </section>
+  }
+</main>

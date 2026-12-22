@@ -18,6 +18,8 @@ export interface Profile {
   avatarUrl: string;
   resumePdfUrl: string;
   socialLinks: SocialLink[];
+  linkedinUrl?: string;
+  githubUrl?: string;
 }
 
 export interface Project {

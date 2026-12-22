@@ -43,6 +43,13 @@ export const routes: Routes = [
       import('./features/public/login/login').then((m) => m.Login),
   },
 
+  {
+    path: 'contact',
+    title: 'Contacto | Portfolio',
+    loadComponent: () =>
+      import('./features/public/contact/contact').then((m) => m.Contact),
+  },
+
   // Admin Panel
   {
    path: 'admin',
